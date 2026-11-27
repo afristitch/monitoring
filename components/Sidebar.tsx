@@ -8,6 +8,7 @@ import {
   Users,
   ScrollText,
   Settings,
+  Bell,
   LogOut,
   ChevronLeft,
   ChevronRight,
@@ -24,6 +25,7 @@ const menuItems = [
   { icon: LayoutDashboard, label: "Overview", href: "/dashboard" },
   { icon: Users, label: "Main Admins", href: "/users" },
   { icon: Building2, label: "Businesses", href: "/organizations" },
+  { icon: Bell, label: "Notifications", href: "/notifications" },
   { icon: ScrollText, label: "System Logs", href: "/logs" },
   { icon: Settings, label: "Settings", href: "/settings" },
 ];
@@ -82,7 +84,7 @@ export function Sidebar({ isCollapsed, setIsCollapsed }: SidebarProps) {
         {/* Collapse Toggle */}
         <button
           onClick={() => setIsCollapsed(!isCollapsed)}
-          className="absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 bg-[#FFFFFF] rounded-full border border-[#E5E7EB] flex items-center justify-center text-[#163324] shadow-md hover:scale-110 transition-all z-50"
+          className="absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 bg-[#163324] hover:bg-[#0E2419] rounded-full border border-[#C89D66]/60 flex items-center justify-center text-white shadow-md hover:scale-110 transition-all z-50 cursor-pointer"
           title={isCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
         >
           {isCollapsed ? (
