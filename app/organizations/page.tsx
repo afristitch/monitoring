@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AppLayout } from "@/components/AppLayout";
 import { api } from "@/lib/api-client";
 import { Organization } from "@/lib/types";
-import { formatDate } from "@/lib/utils";
+import { formatDate, isProOrg } from "@/lib/utils";
 import {
   Building2,
   Search,
@@ -23,7 +23,7 @@ import { Pagination } from "@/components/Pagination";
 import { ManagementModal } from "@/components/ManagementModal";
 
 function getExpiryDisplay(org: Organization) {
-  if (org.subscriptionPlan !== "premium") {
+  if (!isProOrg(org)) {
     return { text: "—", urgent: false };
   }
   if (!org.subscriptionEndsAt) {
@@ -77,9 +77,7 @@ export default function OrganizationsPage() {
   const filteredOrgs = useMemo(() => {
     if (planFilter === "all") return organizations;
     return organizations.filter((o) =>
-      planFilter === "premium"
-        ? o.subscriptionPlan === "premium"
-        : o.subscriptionPlan !== "premium"
+      planFilter === "premium" ? isProOrg(o) : !isProOrg(o)
     );
   }, [organizations, planFilter]);
 
@@ -214,7 +212,7 @@ export default function OrganizationsPage() {
                   </tr>
                 ) : (
                   paginatedOrgs.map((org, index) => {
-                    const isPro = org.subscriptionPlan === "premium";
+                    const isPro = isProOrg(org);
                     const displayStatus = org.subscriptionStatus || "active";
                     const expiry = getExpiryDisplay(org);
 

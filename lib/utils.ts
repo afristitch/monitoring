@@ -19,3 +19,26 @@ export function formatCurrency(amount: number) {
     currency: "GHS",
   }).format(amount);
 }
+
+export function isProOrg(
+  org?: {
+    subscriptionPlan?: string | null;
+    subscriptionStatus?: string | null;
+    subscriptionEndsAt?: string | null;
+  } | null
+): boolean {
+  if (!org) return false;
+  const plan = (org.subscriptionPlan || "").toLowerCase();
+  if (plan === "premium" || plan.includes("pro") || plan.includes("premium")) {
+    return true;
+  }
+  // RevenueCat or legacy records may have active status + future expiration date even if plan name wasn't 'premium'
+  if (
+    org.subscriptionStatus === "active" &&
+    org.subscriptionEndsAt &&
+    new Date(org.subscriptionEndsAt) > new Date()
+  ) {
+    return true;
+  }
+  return false;
+}

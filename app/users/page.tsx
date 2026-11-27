@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AppLayout } from "@/components/AppLayout";
 import { api } from "@/lib/api-client";
 import { User } from "@/lib/types";
-import { formatDate } from "@/lib/utils";
+import { formatDate, isProOrg } from "@/lib/utils";
 import { Pagination } from "@/components/Pagination";
 import { UserManagementModal } from "@/components/UserManagementModal";
 import {
@@ -21,7 +21,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 
 function formatExpiry(org?: User["organization"] | null) {
-  if (!org || org.subscriptionPlan !== "premium") {
+  if (!isProOrg(org) || !org) {
     return { text: "—", urgent: false };
   }
   if (!org.subscriptionEndsAt) {
@@ -91,7 +91,7 @@ export default function UsersPage() {
   const filteredUsers = useMemo(() => {
     if (planFilter === "all") return users;
     return users.filter((u) => {
-      const isPro = u.organization?.subscriptionPlan === "premium";
+      const isPro = isProOrg(u.organization);
       return planFilter === "premium" ? isPro : !isPro;
     });
   }, [users, planFilter]);
@@ -213,7 +213,7 @@ export default function UsersPage() {
                 ) : (
                   paginatedUsers.map((user, index) => {
                     const org = user.organization;
-                    const isPro = org?.subscriptionPlan === "premium";
+                    const isPro = isProOrg(org);
                     const subStatus = org?.subscriptionStatus || "active";
                     const expiry = formatExpiry(org);
 

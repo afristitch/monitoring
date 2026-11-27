@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AppLayout } from "@/components/AppLayout";
 import { api } from "@/lib/api-client";
 import { Organization, User } from "@/lib/types";
-import { formatDate } from "@/lib/utils";
+import { formatDate, isProOrg } from "@/lib/utils";
 import {
   Users,
   Crown,
@@ -20,7 +20,7 @@ import { useSettings } from "@/context/SettingsProvider";
 import { ServiceHealth } from "@/context/types";
 
 function getExpiryMeta(org?: User["organization"] | Organization | null) {
-  if (!org || org.subscriptionPlan !== "premium") {
+  if (!isProOrg(org) || !org) {
     return { label: "—", urgent: false };
   }
   if (!org.subscriptionEndsAt) {
@@ -70,11 +70,11 @@ export default function DashboardPage() {
 
   const summary = useMemo(() => {
     const proActive = orgs.filter(
-      (o) => o.subscriptionPlan === "premium" && o.subscriptionStatus === "active"
+      (o) => isProOrg(o) && o.subscriptionStatus === "active"
     );
-    const freeCount = orgs.filter((o) => o.subscriptionPlan !== "premium").length;
+    const freeCount = orgs.filter((o) => !isProOrg(o)).length;
     const expiringOrExpired = orgs.filter((o) => {
-      if (o.subscriptionPlan !== "premium") return false;
+      if (!isProOrg(o)) return false;
       if (o.subscriptionStatus === "expired") return true;
       if (!o.subscriptionEndsAt) return false;
       const days = Math.ceil(
@@ -126,8 +126,8 @@ export default function DashboardPage() {
   const highlightedAdmins = useMemo(() => {
     return [...admins]
       .sort((a, b) => {
-        const aPro = a.organization?.subscriptionPlan === "premium" ? 1 : 0;
-        const bPro = b.organization?.subscriptionPlan === "premium" ? 1 : 0;
+        const aPro = isProOrg(a.organization) ? 1 : 0;
+        const bPro = isProOrg(b.organization) ? 1 : 0;
         return bPro - aPro;
       })
       .slice(0, 8);
@@ -230,7 +230,7 @@ export default function DashboardPage() {
                   ) : (
                     highlightedAdmins.map((admin, idx) => {
                       const org = admin.organization;
-                      const isPro = org?.subscriptionPlan === "premium";
+                      const isPro = isProOrg(org);
                       const expiry = getExpiryMeta(org);
                       return (
                         <tr
