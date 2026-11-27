@@ -2,17 +2,16 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  X, 
-  Save, 
-  Trash2, 
-  AlertCircle, 
-  User as UserIcon, 
-  Mail, 
+import {
+  X,
+  Save,
+  Trash2,
+  AlertCircle,
+  User as UserIcon,
+  Mail,
   Shield,
   Loader2,
-  Edit3,
-  Camera
+  Camera,
 } from "lucide-react";
 import { User } from "@/lib/types";
 import { api } from "@/lib/api-client";
@@ -22,22 +21,22 @@ interface UserManagementModalProps {
   onClose: () => void;
   user: User | null;
   onUpdate: () => void;
-  mode?: 'edit' | 'security' | 'delete';
+  mode?: "edit" | "security" | "delete";
 }
 
-export function UserManagementModal({ 
-  isOpen, 
-  onClose, 
-  user, 
-  onUpdate, 
-  mode: initialMode = 'edit' 
+export function UserManagementModal({
+  isOpen,
+  onClose,
+  user,
+  onUpdate,
+  mode: initialMode = "edit",
 }: UserManagementModalProps) {
-  const [activeTab, setActiveTab] = useState<'edit' | 'security' | 'delete'>(initialMode);
+  const [activeTab, setActiveTab] = useState<"edit" | "security" | "delete">(initialMode);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  
-  // Form State
+  const [confirmEmail, setConfirmEmail] = useState("");
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -56,8 +55,10 @@ export function UserManagementModal({
         isEmailVerified: user.isEmailVerified || false,
       });
       setActiveTab(initialMode);
+      setConfirmEmail("");
+      setError(null);
     }
-  }, [user, initialMode]);
+  }, [user, initialMode, isOpen]);
 
   const handleUpdate = async () => {
     if (!user?._id) return;
@@ -66,7 +67,7 @@ export function UserManagementModal({
     try {
       const payload = {
         ...formData,
-        organizationId: user.organizationId
+        organizationId: user.organizationId,
       };
       const res = await api.put(`/users/${user._id}/admin`, payload);
       if (res.success) {
@@ -121,65 +122,67 @@ export function UserManagementModal({
     }
   };
 
-  if (!isOpen || !user) return null;
+  if (!user) return null;
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-        {/* Backdrop */}
-        <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="absolute inset-0 bg-black/80 backdrop-blur-sm"
-        />
+      {isOpen && (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="fixed inset-0 bg-[#0E2419]/60 backdrop-blur-sm"
+          />
 
-        {/* Modal Container */}
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative w-full max-w-xl bg-black border border-white/10 rounded-3xl overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.5)]"
-        >
-          <div className="flex flex-col h-full">
-            {/* Header */}
-            <header className="p-6 border-b border-white/5 flex items-center justify-between bg-white/[0.02]">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            className="relative w-full max-w-xl bg-white border border-[#E5E7EB] rounded-3xl shadow-2xl overflow-hidden flex flex-col text-[#122E22]"
+          >
+            <header className="p-6 border-b border-[#E5E7EB] flex items-center justify-between bg-[#0E2419] text-white">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-accent/10 border border-accent/20 flex items-center justify-center text-accent overflow-hidden">
+                <div className="w-10 h-10 rounded-full bg-[#163324] border border-[#C89D66] flex items-center justify-center font-bold overflow-hidden">
                   {formData.photoUrl || (user as any).photoUrl ? (
-                    <img src={formData.photoUrl || (user as any).photoUrl} alt="Avatar" className="w-full h-full object-cover" />
+                    <img
+                      src={formData.photoUrl || (user as any).photoUrl}
+                      alt={user.name}
+                      className="w-full h-full object-cover"
+                    />
                   ) : (
-                    <UserIcon className="w-5 h-5" />
+                    user.name.charAt(0)
                   )}
                 </div>
                 <div>
-                  <h3 className="text-lg font-headlines uppercase tracking-tight">User Governance</h3>
-                  <p className="text-[10px] text-stone-500 font-bold uppercase tracking-widest">{user.name}</p>
+                  <h3 className="font-headlines text-lg font-bold">{user.name}</h3>
+                  <p className="text-[11px] font-semibold uppercase tracking-widest text-[#C89D66]">
+                    Manage User &amp; Access
+                  </p>
                 </div>
               </div>
-              <button 
+              <button
                 onClick={onClose}
-                className="p-2 hover:bg-white/5 rounded-full text-stone-500 hover:text-white transition-all"
+                className="p-2 hover:bg-white/10 rounded-full text-white/75 hover:text-white transition-all cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </header>
 
-            {/* Tabs */}
-            <div className="flex p-1 bg-white/5 mx-6 mt-6 rounded-xl border border-white/5">
+            <div className="flex p-1 bg-[#F9FAFB] mx-6 mt-5 rounded-full border border-[#E5E7EB]">
               {[
-                { id: 'edit', label: 'Details', icon: UserIcon },
-                { id: 'security', label: 'Security', icon: Shield },
-                { id: 'delete', label: 'Danger Zone', icon: Trash2 },
+                { id: "edit", label: "Details", icon: UserIcon },
+                { id: "security", label: "Role", icon: Shield },
+                { id: "delete", label: "Delete", icon: Trash2 },
               ].map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as any)}
-                  className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest transition-all ${
-                    activeTab === tab.id 
-                      ? "bg-white text-black shadow-lg" 
-                      : "text-stone-500 hover:text-white"
+                  className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                    activeTab === tab.id
+                      ? "bg-[#163324] text-white shadow-sm"
+                      : "text-[#6B7280] hover:text-[#122E22]"
                   }`}
                 >
                   <tab.icon className="w-3.5 h-3.5" />
@@ -188,89 +191,106 @@ export function UserManagementModal({
               ))}
             </div>
 
-            {/* Content Area */}
-            <div className="p-8">
+            <div className="p-6 max-h-[65vh] overflow-y-auto">
               {error && (
-                <div className="mb-6 p-4 bg-red-400/10 border border-red-400/20 rounded-xl flex items-center gap-3 text-red-500 text-sm">
+                <div className="mb-5 p-3.5 bg-[#FEF2F2] border border-[#FECACA] rounded-xl flex items-center gap-2.5 text-[#DC2626] text-xs font-semibold">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   {error}
                 </div>
               )}
 
-              {activeTab === 'edit' && (
-                <div className="space-y-6">
-                  {/* Avatar Section */}
-                  <div className="flex items-center gap-6 p-4 bg-white/5 rounded-2xl border border-white/5 mb-2">
-                    <div className="relative group cursor-pointer" onClick={() => document.getElementById('avatar-upload')?.click()}>
-                      <div className="w-20 h-20 rounded-full bg-white/10 border border-white/10 flex items-center justify-center overflow-hidden transition-all group-hover:border-accent/50">
+              {activeTab === "edit" && (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-4 p-4 bg-[#F9FAFB] rounded-2xl border border-[#E5E7EB]">
+                    <div
+                      className="relative group cursor-pointer"
+                      onClick={() => document.getElementById("user-avatar-upload")?.click()}
+                    >
+                      <div className="w-16 h-16 rounded-full bg-[#EBF3EE] border border-[#163324]/15 flex items-center justify-center overflow-hidden">
                         {uploading ? (
-                          <Loader2 className="w-6 h-6 animate-spin text-accent" />
+                          <Loader2 className="w-5 h-5 animate-spin text-[#163324]" />
                         ) : formData.photoUrl || (user as any).photoUrl ? (
-                          <img src={formData.photoUrl || (user as any).photoUrl} alt="Avatar Preview" className="w-full h-full object-cover" />
+                          <img
+                            src={formData.photoUrl || (user as any).photoUrl}
+                            alt="Avatar Preview"
+                            className="w-full h-full object-cover"
+                          />
                         ) : (
-                          <UserIcon className="w-8 h-8 text-stone-700" />
+                          <UserIcon className="w-6 h-6 text-[#163324]" />
                         )}
-                        <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all">
-                          <Camera className="w-5 h-5 text-white" />
+                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all rounded-full">
+                          <Camera className="w-4 h-4 text-white" />
                         </div>
                       </div>
-                      <input 
-                        type="file" 
-                        id="avatar-upload" 
-                        className="hidden" 
+                      <input
+                        type="file"
+                        id="user-avatar-upload"
+                        className="hidden"
                         accept="image/*"
                         onChange={handleImageUpload}
                       />
                     </div>
-                    <div className="space-y-1">
-                      <h4 className="text-xs font-bold uppercase tracking-widest">Public Avatar</h4>
-                      <p className="text-[10px] text-stone-500 leading-relaxed max-w-[200px]">
-                        The primary identity for this user across the platform.
+                    <div>
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#122E22]">
+                        Profile Photo
+                      </h4>
+                      <p className="text-xs text-[#6B7280] mt-0.5">
+                        Click to upload a profile photo for this user.
                       </p>
                     </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-stone-500 uppercase tracking-widest ml-1">Full Name</label>
+                  <div>
+                    <label className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider block mb-1.5">
+                      Full Name
+                    </label>
                     <div className="relative">
-                      <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-500" />
-                      <input 
+                      <UserIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF]" />
+                      <input
                         type="text"
                         value={formData.name}
-                        onChange={(e) => setFormData({...formData, name: e.target.value})}
-                        className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3.5 text-sm focus:outline-none focus:border-accent/40 transition-all font-medium"
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        className="w-full bg-[#F9FAFB] border border-[#E5E7EB] rounded-full pl-10 pr-4 py-2.5 text-sm text-[#122E22] focus:outline-none focus:border-[#163324]"
                       />
                     </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-stone-500 uppercase tracking-widest ml-1">Email Address</label>
+                  <div>
+                    <label className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider block mb-1.5">
+                      Email Address
+                    </label>
                     <div className="relative">
-                      <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-500" />
-                      <input 
+                      <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF]" />
+                      <input
                         type="email"
                         value={formData.email}
-                        onChange={(e) => setFormData({...formData, email: e.target.value})}
-                        className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3.5 text-sm focus:outline-none focus:border-accent/40 transition-all font-medium"
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        className="w-full bg-[#F9FAFB] border border-[#E5E7EB] rounded-full pl-10 pr-4 py-2.5 text-sm text-[#122E22] focus:outline-none focus:border-[#163324]"
                       />
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/10 mt-6">
+                  <div className="flex items-center justify-between p-4 bg-[#F9FAFB] rounded-2xl border border-[#E5E7EB]">
                     <div>
-                      <h4 className="text-xs font-bold uppercase tracking-widest">Email Verification</h4>
-                      <p className="text-[10px] text-stone-500 mt-1">Manually mark this user's email as verified.</p>
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#122E22]">
+                        Email Verification
+                      </h4>
+                      <p className="text-xs text-[#6B7280] mt-0.5">
+                        Manually mark this user&apos;s email as verified.
+                      </p>
                     </div>
                     <button
                       type="button"
-                      onClick={() => setFormData({...formData, isEmailVerified: !formData.isEmailVerified})}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                        formData.isEmailVerified ? 'bg-accent' : 'bg-stone-600'
+                      onClick={() =>
+                        setFormData({ ...formData, isEmailVerified: !formData.isEmailVerified })
+                      }
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
+                        formData.isEmailVerified ? "bg-[#163324]" : "bg-[#D1D5DB]"
                       }`}
                     >
                       <span
                         className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                          formData.isEmailVerified ? 'translate-x-6' : 'translate-x-1'
+                          formData.isEmailVerified ? "translate-x-6" : "translate-x-1"
                         }`}
                       />
                     </button>
@@ -278,99 +298,120 @@ export function UserManagementModal({
                 </div>
               )}
 
-              {activeTab === 'security' && (
-                <div className="space-y-6">
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-stone-500 uppercase tracking-widest ml-1">System Role</label>
-                    <div className="grid grid-cols-1 gap-3">
-                      {[
-                        { id: 'ORG_ADMIN', label: 'Org Admin', desc: 'Business owner access', icon: UserIcon },
-                        { id: 'STAFF', label: 'Staff', desc: 'Standard business staff', icon: UserIcon },
-                      ].map((role) => (
+              {activeTab === "security" && (
+                <div className="space-y-3">
+                  <label className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider block">
+                    System Role
+                  </label>
+                  <div className="grid grid-cols-1 gap-3">
+                    {[
+                      { id: "ORG_ADMIN", label: "Org Admin", desc: "Business owner access" },
+                      { id: "STAFF", label: "Staff", desc: "Standard business staff" },
+                    ].map((role) => {
+                      const selected = formData.role === role.id;
+                      return (
                         <button
                           key={role.id}
-                          onClick={() => setFormData({...formData, role: role.id})}
-                          className={`p-4 rounded-xl border text-left transition-all ${
-                            formData.role === role.id 
-                              ? "bg-white text-black border-white" 
-                              : "bg-white/5 text-stone-400 border-white/5 hover:border-white/20"
+                          type="button"
+                          onClick={() => setFormData({ ...formData, role: role.id })}
+                          className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+                            selected
+                              ? "bg-[#EBF3EE] border-[#163324] text-[#163324]"
+                              : "bg-[#F9FAFB] border-[#E5E7EB] text-[#6B7280] hover:border-[#C89D66]"
                           }`}
                         >
                           <div className="flex items-center gap-3">
-                            <role.icon className={`w-4 h-4 ${formData.role === role.id ? "text-black" : "text-stone-500"}`} />
+                            <UserIcon
+                              className={`w-4 h-4 ${selected ? "text-[#163324]" : "text-[#9CA3AF]"}`}
+                            />
                             <div>
-                              <p className="text-xs font-bold uppercase tracking-widest">{role.label}</p>
-                              <p className={`text-[10px] ${formData.role === role.id ? "text-black/60" : "text-stone-600"}`}>{role.desc}</p>
+                              <p className="text-xs font-bold uppercase tracking-wider text-[#122E22]">
+                                {role.label}
+                              </p>
+                              <p className="text-xs text-[#6B7280] mt-0.5">{role.desc}</p>
                             </div>
                           </div>
                         </button>
-                      ))}
-                    </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
 
-              {activeTab === 'delete' && (
-                <div className="space-y-6">
-                  <div className="p-6 bg-red-400/5 border border-red-400/20 rounded-2xl">
-                    <div className="flex items-start gap-4">
-                      <div className="p-3 bg-red-400/10 rounded-xl text-red-500">
-                        <Trash2 className="w-6 h-6" />
-                      </div>
-                      <div className="space-y-2">
-                        <h4 className="font-headlines text-md uppercase text-red-500">Purge User</h4>
-                        <p className="text-xs text-stone-400 leading-relaxed">
-                          This action will permanently delete <span className="text-white font-bold">{user.name}</span>. If this user is an Org Admin, all business data for their organization might be affected.
-                        </p>
-                      </div>
+              {activeTab === "delete" && (
+                <div className="space-y-4">
+                  <div className="p-5 bg-[#FEF2F2] border border-[#FECACA] rounded-2xl flex items-start gap-3.5">
+                    <Trash2 className="w-5 h-5 text-[#DC2626] shrink-0 mt-0.5" />
+                    <div>
+                      <h4 className="font-bold text-sm text-[#DC2626]">
+                        Delete {user.name}?
+                      </h4>
+                      <p className="text-xs text-[#6B7280] mt-1 leading-relaxed">
+                        This permanently removes the user account. If this user is an Org Admin,
+                        access to their business workspace may be affected.
+                      </p>
                     </div>
                   </div>
 
-                  <div className="p-4 bg-white/5 rounded-xl border border-white/5">
-                    <p className="text-xs text-stone-500">
-                      Type <span className="text-white font-mono font-bold select-all">{user.email}</span> to confirm.
+                  <div className="p-4 bg-[#F9FAFB] rounded-2xl border border-[#E5E7EB]">
+                    <p className="text-xs text-[#6B7280]">
+                      Type{" "}
+                      <span className="text-[#122E22] font-mono font-bold select-all">
+                        {user.email}
+                      </span>{" "}
+                      to confirm.
                     </p>
-                    <input 
+                    <input
                       type="text"
-                      className="mt-3 w-full bg-black border border-red-400/20 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-red-400/40 transition-all font-mono"
+                      value={confirmEmail}
+                      onChange={(e) => setConfirmEmail(e.target.value)}
+                      placeholder={user.email}
+                      className="mt-2.5 w-full bg-white border border-[#E5E7EB] rounded-full px-4 py-2.5 text-sm font-mono text-[#122E22] focus:outline-none focus:border-[#DC2626]"
                     />
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Footer */}
-            <footer className="p-6 border-t border-white/5 bg-white/[0.02] flex items-center justify-end gap-3 mt-auto">
-              <button 
+            <footer className="p-5 border-t border-[#E5E7EB] bg-[#F9FAFB] flex items-center justify-end gap-3">
+              <button
                 onClick={onClose}
-                className="px-6 py-3 text-xs font-bold uppercase tracking-widest text-stone-500 hover:text-white transition-all"
+                className="px-5 py-2.5 text-xs font-bold text-[#6B7280] hover:text-[#122E22] cursor-pointer"
               >
-                Discard
+                Cancel
               </button>
-              
-              {activeTab === 'delete' ? (
-                <button 
+
+              {activeTab === "delete" ? (
+                <button
                   onClick={handleDelete}
-                  disabled={loading}
-                  className="px-6 py-3 bg-red-500 text-white rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-red-600 transition-all flex items-center gap-2 disabled:opacity-50"
+                  disabled={loading || confirmEmail.trim() !== user.email}
+                  className="px-5 py-2.5 bg-[#DC2626] hover:bg-[#B91C1C] text-white rounded-full text-xs font-bold flex items-center gap-2 disabled:opacity-50 cursor-pointer"
                 >
-                  {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                  {loading ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Trash2 className="w-4 h-4" />
+                  )}
                   Delete Account
                 </button>
               ) : (
-                <button 
+                <button
                   onClick={handleUpdate}
                   disabled={loading}
-                  className="px-8 py-3 bg-white text-black rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-accent hover:text-white transition-all flex items-center gap-2 disabled:opacity-50"
+                  className="px-6 py-2.5 bg-[#163324] hover:bg-[#0E2419] text-white rounded-full text-xs font-bold flex items-center gap-2 disabled:opacity-50 cursor-pointer"
                 >
-                  {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                  {loading ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Save className="w-4 h-4" />
+                  )}
                   Save Changes
                 </button>
               )}
             </footer>
-          </div>
-        </motion.div>
-      </div>
+          </motion.div>
+        </div>
+      )}
     </AnimatePresence>
   );
 }

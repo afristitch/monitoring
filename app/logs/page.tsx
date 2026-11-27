@@ -1,17 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AppLayout } from "@/components/AppLayout";
 import { api } from "@/lib/api-client";
-import { 
-  ScrollText, 
-  FileText, 
-  Download, 
-  Search, 
+import {
+  ScrollText,
+  FileText,
+  Download,
+  Search,
   RefreshCcw,
   Loader2,
   ChevronRight,
-  Database
+  Database,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatDate } from "@/lib/utils";
@@ -27,6 +27,7 @@ export default function LogsPage() {
   const [logFiles, setLogFiles] = useState<LogFile[]>([]);
   const [selectedLog, setSelectedLog] = useState<string | null>(null);
   const [logContent, setLogContent] = useState<string>("");
+  const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [contentLoading, setContentLoading] = useState(false);
 
@@ -63,6 +64,12 @@ export default function LogsPage() {
     }
   }
 
+  const filteredLogs = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return logFiles;
+    return logFiles.filter((file) => file.name.toLowerCase().includes(q));
+  }, [logFiles, search]);
+
   function formatSize(bytes: number) {
     if (bytes === 0) return "0 B";
     const k = 1024;
@@ -73,115 +80,153 @@ export default function LogsPage() {
 
   return (
     <AppLayout>
-      <div className="space-y-10 pb-20">
+      <div className="space-y-8 pb-20 text-[#122E22]">
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2 text-stone-500 text-sm font-medium uppercase tracking-widest">
-              <ScrollText className="w-4 h-4 text-accent" />
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center gap-2 text-[#9A6B2F] text-xs font-bold uppercase tracking-widest">
+              <ScrollText className="w-4 h-4" />
               Runtime Diagnostics
             </div>
-            <h2 className="font-headlines text-3xl uppercase">System Logs</h2>
-            <p className="text-stone-400">Monitor platform health and trace background operations.</p>
+            <h2 className="font-headlines text-3xl font-bold text-[#122E22]">
+              System Logs
+            </h2>
+            <p className="text-sm text-[#6B7280]">
+              Monitor platform health and trace background operations.
+            </p>
           </div>
 
-          <button 
+          <button
             onClick={fetchLogFiles}
-            className="flex items-center gap-2 bg-surface-gray border border-white/5 rounded-xl px-6 py-3 text-stone-300 hover:text-white hover:border-accent/40 transition-all font-medium text-sm"
+            className="flex items-center gap-2 bg-white border border-[#E5E7EB] hover:border-[#163324] rounded-full px-5 py-2.5 text-[#122E22] transition-all font-semibold text-xs cursor-pointer self-start md:self-auto"
           >
-            <RefreshCcw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCcw className={`w-4 h-4 text-[#163324] ${loading ? "animate-spin" : ""}`} />
             Refresh
           </button>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 h-[70vh]">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[70vh]">
           {/* Log Files List */}
           <div className="premium-card flex flex-col h-full lg:col-span-1 overflow-hidden">
-            <div className="p-6 border-b border-white/5 bg-white/5">
+            <div className="p-4 border-b border-[#E5E7EB] bg-[#F9FAFB]">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-500" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF]" />
                 <input
                   type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
                   placeholder="Filter logs..."
-                  className="w-full bg-black border border-white/10 rounded-lg pl-10 pr-4 py-2 text-xs focus:outline-none focus:border-accent/40 transition-all"
+                  className="w-full bg-white border border-[#E5E7EB] rounded-full pl-10 pr-4 py-2 text-xs text-[#122E22] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#163324] transition-all"
                 />
               </div>
             </div>
+
             <div className="flex-1 overflow-y-auto p-2">
               {loading ? (
                 <div className="flex items-center justify-center h-40">
-                  <Loader2 className="w-6 h-6 animate-spin text-accent" />
+                  <Loader2 className="w-6 h-6 animate-spin text-[#163324]" />
                 </div>
-              ) : logFiles.length === 0 ? (
-                <div className="p-6 text-center text-stone-500 text-sm italic">
-                  No log files generated.
+              ) : filteredLogs.length === 0 ? (
+                <div className="p-6 text-center text-[#6B7280] text-sm">
+                  {logFiles.length === 0 ? "No log files generated." : "No matching log files."}
                 </div>
               ) : (
                 <div className="space-y-1">
-                  {logFiles.map((file) => (
-                    <button
-                      key={file.name}
-                      onClick={() => viewLog(file.name)}
-                      className={`w-full text-left p-4 rounded-xl transition-all duration-300 group flex items-start gap-4 ${
-                        selectedLog === file.name 
-                        ? 'bg-accent/10 border-accent/20 border text-accent shadow-[0_0_20px_rgba(253,218,13,0.05)]' 
-                        : 'hover:bg-white/5 border border-transparent text-stone-400 hover:text-white'
-                      }`}
-                    >
-                      <div className={`p-2 rounded-lg ${selectedLog === file.name ? 'bg-accent/20' : 'bg-white/5'}`}>
-                        <FileText className="w-5 h-5" />
-                      </div>
-                      <div className="overflow-hidden">
-                        <p className="text-sm font-bold truncate">{file.name}</p>
-                        <div className="flex items-center gap-3 mt-1">
-                          <span className="text-[10px] uppercase font-bold text-stone-600 dark:text-stone-500">
-                             {formatSize(file.size)}
-                          </span>
-                          <span className="text-[10px] text-stone-600">&bull;</span>
-                          <span className="text-[10px] text-stone-600">
-                             {formatDate(file.updatedAt)}
-                          </span>
+                  {filteredLogs.map((file) => {
+                    const isSelected = selectedLog === file.name;
+                    return (
+                      <button
+                        key={file.name}
+                        onClick={() => viewLog(file.name)}
+                        className={`w-full text-left p-3.5 rounded-xl transition-all group flex items-center gap-3 cursor-pointer ${
+                          isSelected
+                            ? "bg-[#EBF3EE] border border-[#163324]/20 text-[#163324]"
+                            : "hover:bg-[#F9FAFB] border border-transparent text-[#6B7280] hover:text-[#122E22]"
+                        }`}
+                      >
+                        <div
+                          className={`p-2 rounded-lg shrink-0 ${
+                            isSelected ? "bg-[#163324] text-white" : "bg-[#F3F4F6] text-[#6B7280]"
+                          }`}
+                        >
+                          <FileText className="w-4 h-4" />
                         </div>
-                      </div>
-                      <ChevronRight className={`ml-auto w-4 h-4 transition-transform group-hover:translate-x-1 ${selectedLog === file.name ? 'opacity-100' : 'opacity-0'}`} />
-                    </button>
-                  ))}
+                        <div className="overflow-hidden flex-1">
+                          <p
+                            className={`text-xs font-bold truncate ${
+                              isSelected ? "text-[#163324]" : "text-[#122E22]"
+                            }`}
+                          >
+                            {file.name}
+                          </p>
+                          <div className="flex items-center gap-2 mt-0.5">
+                            <span className="text-[10px] font-semibold text-[#6B7280]">
+                              {formatSize(file.size)}
+                            </span>
+                            <span className="text-[10px] text-[#9CA3AF]">&bull;</span>
+                            <span className="text-[10px] text-[#6B7280]">
+                              {formatDate(file.updatedAt)}
+                            </span>
+                          </div>
+                        </div>
+                        <ChevronRight
+                          className={`ml-auto w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${
+                            isSelected ? "opacity-100 text-[#163324]" : "opacity-0"
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </div>
-            <div className="p-4 border-t border-white/5 bg-white/5 flex items-center gap-2 text-[10px] font-bold text-stone-500 uppercase tracking-widest">
-              <Database className="w-3 h-3 text-accent" />
+
+            <div className="p-3.5 border-t border-[#E5E7EB] bg-[#F9FAFB] flex items-center gap-2 text-[10px] font-bold text-[#6B7280] uppercase tracking-widest">
+              <Database className="w-3.5 h-3.5 text-[#163324]" />
               Node: Production-01
             </div>
           </div>
 
           {/* Log Viewer Content */}
-          <div className="premium-card flex flex-col h-full lg:col-span-2 overflow-hidden bg-black/50">
+          <div className="premium-card flex flex-col h-full lg:col-span-2 overflow-hidden">
             {selectedLog ? (
               <>
-                <div className="px-8 py-4 border-b border-white/5 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-                    <h3 className="text-sm font-bold tracking-tight">{selectedLog}</h3>
+                <div className="px-6 py-4 border-b border-[#E5E7EB] bg-[#F9FAFB] flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-2 h-2 rounded-full bg-[#16A34A]" />
+                    <h3 className="text-sm font-bold text-[#122E22]">{selectedLog}</h3>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <button className="p-2 hover:bg-white/10 rounded-lg text-stone-500 hover:text-accent transition-all">
-                      <Download className="w-4 h-4" />
-                    </button>
-                  </div>
+                  <button
+                    onClick={() => {
+                      const blob = new Blob([logContent], { type: "text/plain" });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement("a");
+                      a.href = url;
+                      a.download = selectedLog;
+                      a.click();
+                      URL.revokeObjectURL(url);
+                    }}
+                    disabled={!logContent}
+                    className="p-2 hover:bg-[#EBF3EE] rounded-lg text-[#6B7280] hover:text-[#163324] transition-all cursor-pointer disabled:opacity-40"
+                    title="Download log"
+                  >
+                    <Download className="w-4 h-4" />
+                  </button>
                 </div>
-                <div className="flex-1 overflow-auto p-8 font-mono text-xs leading-relaxed">
+                <div className="flex-1 overflow-auto p-6 bg-white font-mono text-xs leading-relaxed">
                   {contentLoading ? (
-                    <div className="h-full flex flex-col items-center justify-center gap-4 text-stone-500">
-                      <Loader2 className="w-10 h-10 animate-spin text-accent" />
-                      <p className="font-headlines tracking-widest uppercase text-[10px]">Streaming logs...</p>
+                    <div className="h-full flex flex-col items-center justify-center gap-3 text-[#6B7280]">
+                      <Loader2 className="w-8 h-8 animate-spin text-[#163324]" />
+                      <p className="text-xs font-semibold uppercase tracking-wider">
+                        Streaming logs...
+                      </p>
                     </div>
                   ) : (
                     <AnimatePresence mode="wait">
-                      <motion.pre 
+                      <motion.pre
                         key={logContent}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        className="text-stone-300 break-words whitespace-pre-wrap"
+                        className="text-[#122E22] break-words whitespace-pre-wrap"
                       >
                         {logContent}
                       </motion.pre>
@@ -190,9 +235,11 @@ export default function LogsPage() {
                 </div>
               </>
             ) : (
-              <div className="h-full flex flex-col items-center justify-center text-stone-600 space-y-4">
-                <ScrollText className="w-16 h-16 opacity-10" />
-                <p className="font-headlines uppercase tracking-widest text-xs">Select a session log to analyze</p>
+              <div className="h-full flex flex-col items-center justify-center text-[#9CA3AF] space-y-3">
+                <ScrollText className="w-12 h-12 opacity-30" />
+                <p className="text-xs font-semibold uppercase tracking-widest">
+                  Select a session log to analyze
+                </p>
               </div>
             )}
           </div>

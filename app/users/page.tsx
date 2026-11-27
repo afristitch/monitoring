@@ -68,12 +68,24 @@ export default function UsersPage() {
 
       if (response.success) {
         const rawUsers: User[] = response.data.data || [];
-        const enriched = rawUsers.map((u) => ({
-          ...u,
-          organization:
-            u.organization ||
-            (u.organizationId ? orgMap.get(String(u.organizationId)) || null : null),
-        }));
+        const enriched = rawUsers.map((u) => {
+          const orgFromMap = u.organizationId
+            ? orgMap.get(String(u.organizationId)) || null
+            : null;
+          const mergedOrg =
+            orgFromMap || u.organization
+              ? {
+                  ...orgFromMap,
+                  ...u.organization,
+                  phone: u.organization?.phone || orgFromMap?.phone,
+                }
+              : null;
+
+          return {
+            ...u,
+            organization: mergedOrg,
+          };
+        });
         setUsers(enriched);
       }
     } catch (err) {
