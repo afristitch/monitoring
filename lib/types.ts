@@ -1,6 +1,7 @@
 export interface UserOrganizationSummary {
-    _id: string;
+    _id?: string;
     name: string;
+    phone?: string;
     subscriptionPlan?: 'free' | 'premium';
     subscriptionStatus?: 'active' | 'cancelled' | 'expired';
     subscriptionEndsAt?: string | null;
@@ -11,6 +12,7 @@ export interface User {
     _id?: string;
     name: string;
     email: string;
+    phone?: string;
     role: "SUPER_ADMIN" | "ORG_ADMIN" | "STAFF";
     organizationId?: string;
     organization?: UserOrganizationSummary | null;

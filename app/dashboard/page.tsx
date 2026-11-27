@@ -52,11 +52,19 @@ export default function DashboardPage() {
           api.get("/organization/all?limit=500"),
         ]);
 
+        const orgList: Organization[] = orgsRes.success ? orgsRes.data.data || [] : [];
+        setOrgs(orgList);
         if (adminsRes.success) {
-          setAdmins(adminsRes.data.data || []);
-        }
-        if (orgsRes.success) {
-          setOrgs(orgsRes.data.data || []);
+          const orgMap = new Map(orgList.map((o) => [String(o._id), o]));
+          const rawAdmins: User[] = adminsRes.data.data || [];
+          setAdmins(
+            rawAdmins.map((u) => ({
+              ...u,
+              organization:
+                u.organization ||
+                (u.organizationId ? orgMap.get(String(u.organizationId)) || null : null),
+            }))
+          );
         }
       } catch (err) {
         console.error("Failed to fetch monitoring overview", err);
@@ -207,6 +215,9 @@ export default function DashboardPage() {
                       Business
                     </th>
                     <th className="px-5 py-3 text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+                      Phone
+                    </th>
+                    <th className="px-5 py-3 text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
                       Plan
                     </th>
                     <th className="px-5 py-3 text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
@@ -217,13 +228,13 @@ export default function DashboardPage() {
                 <tbody className="divide-y divide-[#F3F4F6]">
                   {loading ? (
                     <tr>
-                      <td colSpan={4} className="py-16 text-center">
+                      <td colSpan={5} className="py-16 text-center">
                         <Loader2 className="w-6 h-6 animate-spin text-[#163324] mx-auto" />
                       </td>
                     </tr>
                   ) : highlightedAdmins.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="py-12 text-center text-sm text-[#6B7280]">
+                      <td colSpan={5} className="py-12 text-center text-sm text-[#6B7280]">
                         No main admins found.
                       </td>
                     </tr>
@@ -244,6 +255,9 @@ export default function DashboardPage() {
                           <td className="px-5 py-3.5 text-sm font-medium text-[#122E22]">
                             {org?.name || "—"}
                           </td>
+                          <td className="px-5 py-3.5 text-xs font-medium text-[#6B7280] whitespace-nowrap">
+                            {admin.phone || org?.phone || "—"}
+                          </td>
                           <td className="px-5 py-3.5">
                             <span
                               className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold ${
@@ -253,9 +267,6 @@ export default function DashboardPage() {
                               }`}
                             >
                               {isPro ? "Pro" : "Free"}
-                              {isPro && org?.subscriptionStatus
-                                ? ` • ${org.subscriptionStatus}`
-                                : ""}
                             </span>
                           </td>
                           <td className="px-5 py-3.5">

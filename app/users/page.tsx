@@ -184,6 +184,9 @@ export default function UsersPage() {
                     Business
                   </th>
                   <th className="px-6 py-3.5 text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+                    Phone
+                  </th>
+                  <th className="px-6 py-3.5 text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
                     Plan
                   </th>
                   <th className="px-6 py-3.5 text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
@@ -200,13 +203,13 @@ export default function UsersPage() {
               <tbody className="divide-y divide-[#F3F4F6]">
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="px-6 py-20 text-center">
+                    <td colSpan={7} className="px-6 py-20 text-center">
                       <Loader2 className="w-7 h-7 animate-spin text-[#163324] mx-auto" />
                     </td>
                   </tr>
                 ) : paginatedUsers.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-6 py-16 text-center text-sm text-[#6B7280]">
+                    <td colSpan={7} className="px-6 py-16 text-center text-sm text-[#6B7280]">
                       No main admins found.
                     </td>
                   </tr>
@@ -248,6 +251,12 @@ export default function UsersPage() {
                         <td className="px-6 py-4">
                           <p className="text-sm font-semibold text-[#122E22]">
                             {org?.name || "—"}
+                          </p>
+                        </td>
+
+                        <td className="px-6 py-4">
+                          <p className="text-xs font-medium text-[#6B7280] whitespace-nowrap">
+                            {user.phone || org?.phone || "—"}
                           </p>
                         </td>
 
