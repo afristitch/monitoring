@@ -6,23 +6,23 @@ export interface Environment {
 }
 
 export const DEFAULT_ENVIRONMENTS: Environment[] = [
-  { 
-    id: "local", 
-    name: "Local Development", 
-    baseUrl: "http://localhost:5000/api/v1", 
-    healthUrl: "http://localhost:5000/api/v1/health" 
+  {
+    id: "local",
+    name: "Local Development",
+    baseUrl: "http://localhost:5000/api/v1",
+    healthUrl: "http://localhost:5000/api/v1/health"
   },
-  { 
-    id: "staging", 
-    name: "Staging", 
-    baseUrl: "https://api-dev.sewdigital.app/api/v1", 
-    healthUrl: "https://api-dev.sewdigital.app/api/v1/health" 
+  {
+    id: "staging",
+    name: "Staging",
+    baseUrl: "https://api-dev.sewdigital.app/api/v1",
+    healthUrl: "https://api-dev.sewdigital.app/api/v1/health"
   },
-  { 
-    id: "prod", 
-    name: "Production", 
-    baseUrl: "https://api.sewdigital.app/api/v1", 
-    healthUrl: "https://api.sewdigital.app/api/v1/health" 
+  {
+    id: "prod",
+    name: "Production",
+    baseUrl: "https://api.sewdigital.app/api/v1",
+    healthUrl: "https://api.sewdigital.app/api/v1/health"
   },
 ];
 

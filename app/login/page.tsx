@@ -4,9 +4,14 @@ import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api-client";
 import { motion } from "framer-motion";
-import { ShieldCheck, ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { useSettings } from "@/context/SettingsProvider";
 import { SearchableSelect } from "@/components/SearchableSelect";
+
+const LOGO_URL =
+  "https://res.cloudinary.com/dewxjdmd2/image/upload/v1795690192/sewdigital/brand/stitch-logo-bottle-green.png";
+const HERO_PATTERN_URL =
+  "https://res.cloudinary.com/dewxjdmd2/image/upload/v1795691877/sewdigital/brand/hero-pattern.jpg";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -24,19 +29,18 @@ export default function LoginPage() {
     try {
       const response = await api.post("/auth/login", { email, password });
       if (response.success) {
-        // Find the SUPER_ADMIN membership to ensure we log into the correct workspace context
-        const superAdminMembership = response.data.memberships?.find((m: any) => m.role === "SUPER_ADMIN");
+        const superAdminMembership = response.data.memberships?.find(
+          (m: any) => m.role === "SUPER_ADMIN"
+        );
         if (!superAdminMembership) {
           setError("Access Denied: SuperAdmin privileges required.");
           return;
         }
-        
-        // Override the default selected organization with the SuperAdmin one
+
         if (superAdminMembership.organization) {
-            response.data.organization = superAdminMembership.organization;
+          response.data.organization = superAdminMembership.organization;
         }
 
-        // Inject role into the user object so that other parts of the admin panel work
         response.data.user.role = "SUPER_ADMIN";
         login(response.data);
       } else {
@@ -50,100 +54,98 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center p-6 overflow-hidden bg-black">
-      {/* Cinematic Background */}
-      <div 
-        className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1555529731-11885f84728a?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center animate-slow-zoom opacity-20"
+    <div className="relative min-h-screen flex items-center justify-center p-6 overflow-hidden bg-[#0E2419]">
+      <div
+        className="absolute inset-0 bg-cover bg-center opacity-25"
+        style={{ backgroundImage: `url('${HERO_PATTERN_URL}')` }}
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black to-black" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0E2419]/75 via-[#0E2419]/90 to-[#0E2419]" />
 
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
+        transition={{ duration: 0.5 }}
         className="relative w-full max-w-md"
       >
-        <div className="text-center mb-10">
-          <div className="inline-flex w-15 h-15 bg-white rounded-3xl items-center justify-center mb-6 overflow-hidden shadow-[0_0_40px_rgba(255,255,255,0.1)]">
-            <img 
-              src="https://res.cloudinary.com/dewxjdmd2/image/upload/v1771505641/playstore_pl3iei.png" 
-              alt="SewDigital" 
+        <div className="text-center mb-8">
+          <div className="inline-flex w-16 h-16 rounded-full border-2 border-[#C89D66] bg-[#163324] items-center justify-center mb-5 overflow-hidden shadow-xl">
+            <img
+              src={LOGO_URL}
+              alt="SewDigital"
               className="w-full h-full object-cover"
             />
           </div>
-          <h1 className="font-headlines text-4xl tracking-cinematic uppercase mb-3">
+          <h1 className="font-headlines text-3xl font-bold text-white tracking-tight mb-1">
             SewDigital
           </h1>
-          <p className="text-stone-500 font-medium tracking-tight">SuperAdmin Management Console</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#C89D66]">
+            Admin Console
+          </p>
         </div>
 
-        <div className="bg-surface-gray border border-white/5 rounded-3xl p-8 backdrop-blur-xl shadow-2xl relative">
-          {/* Subtle Environment Selector */}
-          <div className="absolute top-4 right-4 z-10 scale-75 origin-top-right">
-            <SearchableSelect 
-              options={environments.map(e => ({ _id: e.id, name: e.name }))}
+        <div className="bg-white border border-[#E5E7EB] rounded-3xl p-8 shadow-2xl relative text-[#122E22]">
+          <div className="absolute top-4 right-4 z-10 scale-90 origin-top-right">
+            <SearchableSelect
+              options={environments.map((e) => ({ _id: e.id, name: e.name }))}
               value={activeEnvId}
               onChange={(id) => setActiveEnvId(id)}
               showAllOption={false}
               searchable={false}
-              className="!bg-transparent !border-none"
+              className="!bg-[#F9FAFB] !border-[#E5E7EB] !text-[#122E22]"
             />
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-5 pt-2">
             <div>
-              <label className="block text-sm font-medium text-stone-400 mb-2 px-1">Email Address</label>
+              <label className="block text-xs font-semibold text-[#6B7280] uppercase tracking-wider mb-2">
+                Email Address
+              </label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-black/50 border border-white/5 rounded-xl px-4 py-3 focus:outline-none focus:border-accent/50 transition-all text-white"
+                className="w-full bg-[#F9FAFB] border border-[#E5E7EB] rounded-full px-4 py-3 text-sm text-[#122E22] focus:outline-none focus:border-[#163324] transition-all"
                 placeholder="admin@sewdigital.app"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-stone-400 mb-2 px-1">Password</label>
+              <label className="block text-xs font-semibold text-[#6B7280] uppercase tracking-wider mb-2">
+                Password
+              </label>
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-black/50 border border-white/5 rounded-xl px-4 py-3 focus:outline-none focus:border-accent/50 transition-all text-white"
+                className="w-full bg-[#F9FAFB] border border-[#E5E7EB] rounded-full px-4 py-3 text-sm text-[#122E22] focus:outline-none focus:border-[#163324] transition-all"
                 placeholder="••••••••"
               />
             </div>
 
             {error && (
-              <motion.p 
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                className="text-red-400 text-sm px-1 font-medium"
-              >
+              <p className="text-xs font-semibold text-[#DC2626] bg-[#FEF2F2] border border-[#FECACA] rounded-xl px-3.5 py-2.5">
                 {error}
-              </motion.p>
+              </p>
             )}
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-accent text-black font-bold py-4 rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-all active:scale-[0.98] disabled:opacity-50"
+              className="w-full h-12 rounded-full bg-[#163324] hover:bg-[#0E2419] text-white font-bold text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-60 cursor-pointer"
             >
               {loading ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
                 <>
-                  Authenticate <ArrowRight className="w-5 h-5" />
+                  <span>Sign In</span>
+                  <ArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>
           </form>
         </div>
-
-        <p className="text-center mt-8 text-stone-600 text-sm">
-          Platform Security Enforcement Active
-        </p>
       </motion.div>
     </div>
   );

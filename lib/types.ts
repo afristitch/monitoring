@@ -1,3 +1,11 @@
+export interface UserOrganizationSummary {
+    _id: string;
+    name: string;
+    subscriptionPlan?: 'free' | 'premium';
+    subscriptionStatus?: 'active' | 'cancelled' | 'expired';
+    subscriptionEndsAt?: string | null;
+}
+
 export interface User {
     id?: string;
     _id?: string;
@@ -5,8 +13,10 @@ export interface User {
     email: string;
     role: "SUPER_ADMIN" | "ORG_ADMIN" | "STAFF";
     organizationId?: string;
+    organization?: UserOrganizationSummary | null;
     photoUrl?: string;
     isEmailVerified?: boolean;
+    createdAt?: string;
 }
 
 export interface Organization {
@@ -16,8 +26,9 @@ export interface Organization {
     email?: string;
     phone?: string;
     logoUrl?: string;
-    subscriptionStatus: 'active' | 'cancelled' | 'expired' | 'trialing';
-    subscriptionEndsAt?: string;
+    subscriptionPlan?: 'free' | 'premium';
+    subscriptionStatus: 'active' | 'cancelled' | 'expired';
+    subscriptionEndsAt?: string | null;
     createdAt?: string;
     updatedAt?: string;
     clientsCount?: number;

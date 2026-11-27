@@ -1,26 +1,11 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans, Varela_Round } from "next/font/google";
 import "./globals.css";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-plus-jakarta-sans",
-});
-
-const varelaRound = Varela_Round({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-varela-round",
-});
+import { AuthProvider } from "@/context/AuthContext";
+import { SettingsProvider } from "@/context/SettingsProvider";
 
 export const metadata: Metadata = {
   title: "SewDigital Admin Console",
-  description: "Next-generation platform management for SewDigital",
+  description: "Platform monitoring and subscription management for SewDigital",
   icons: {
     icon: [
       { url: "/logo.png" },
@@ -31,19 +16,22 @@ export const metadata: Metadata = {
   },
 };
 
-
-import { AuthProvider } from "@/context/AuthContext";
-import { SettingsProvider } from "@/context/SettingsProvider";
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className={`${inter.variable} ${plusJakarta.variable} ${varelaRound.variable} antialiased font-inter bg-black text-white`}>
-        <div className="grain-overlay" />
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="antialiased font-sans bg-[#F9FAFB] text-[#122E22]">
         <SettingsProvider>
           <AuthProvider>
             {children}
@@ -53,4 +41,3 @@ export default function RootLayout({
     </html>
   );
 }
-

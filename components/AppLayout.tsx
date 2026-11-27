@@ -4,20 +4,15 @@ import { Sidebar } from "./Sidebar";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useSettings } from "@/context/SettingsProvider";
-import { Activity, ShieldCheck, ShieldAlert } from "lucide-react";
-
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
-  const { healthStatus, environmentsHealth, environments, activeEnvId, monitorLocal } = useSettings();
+  const { environmentsHealth, environments, activeEnvId, monitorLocal } = useSettings();
   const router = useRouter();
   const [isCollapsed, setIsCollapsed] = useState(false);
-
-  // Derive global system health from all environments
-  const allUp = Object.values(environmentsHealth).every(h => h.up);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -27,11 +22,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="h-screen w-screen bg-black flex items-center justify-center">
-        <motion.div 
-          animate={{ scale: [1, 1.1, 1], opacity: [0.5, 1, 0.5] }}
-          transition={{ duration: 2, repeat: Infinity }}
-          className="font-headlines text-accent text-2xl tracking-cinematic uppercase"
+      <div className="h-screen w-screen bg-[#0E2419] flex items-center justify-center">
+        <motion.div
+          animate={{ scale: [1, 1.06, 1], opacity: [0.65, 1, 0.65] }}
+          transition={{ duration: 1.8, repeat: Infinity }}
+          className="font-headlines text-[#C89D66] text-2xl font-bold tracking-wide"
         >
           SewDigital
         </motion.div>
@@ -42,12 +37,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   if (!user) return null;
 
   return (
-    <div className="flex min-h-screen bg-surface-gray overflow-hidden font-body relative">
+    <div className="flex min-h-screen bg-[#F9FAFB] text-[#122E22] overflow-hidden font-body relative">
       <Sidebar isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} />
-      
-      {/* Global Persistence Status Bar */}
-      <div className="fixed top-6 right-10 z-[100] flex items-center gap-3">
-        <div className="premium-card p-1.5 flex items-center gap-1.5 bg-black/60 backdrop-blur-xl border border-white/5 rounded-2xl">
+
+      {/* Environment Status Pill */}
+      <div className="fixed top-5 right-8 z-[100] flex items-center gap-2">
+        <div className="p-1.5 flex items-center gap-1.5 bg-white/95 backdrop-blur-md border border-[#E5E7EB] shadow-sm rounded-2xl">
           {environments.map((env) => {
             const health = environmentsHealth[env.id] || { up: true, latency: 0 };
             const isActive = env.id === activeEnvId;
@@ -55,69 +50,61 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             const isDisabled = env.id === "local" && !monitorLocal;
 
             return (
-              <div 
+              <div
                 key={env.id}
-                title={isDisabled ? `${env.name}: Monitoring disabled` : `${env.name}: ${health.up ? 'Up' : 'Down'} (${health.latency || 0}ms)`}
-                className={cn(
-                  "relative group flex items-center justify-center w-9 h-9 rounded-xl border transition-all duration-300",
+                title={
                   isDisabled
-                    ? "bg-black/20 border-white/[0.03] opacity-30 grayscale"
-                    : isActive 
-                    ? "bg-white/10 border-white/20 shadow-lg scale-110" 
-                    : "bg-black/40 border-white/5 hover:border-white/10"
+                    ? `${env.name}: Monitoring disabled`
+                    : `${env.name}: ${health.up ? "Up" : "Down"} (${health.latency || 0}ms)`
+                }
+                className={cn(
+                  "relative flex items-center justify-center w-8 h-8 rounded-xl border transition-all duration-200",
+                  isDisabled
+                    ? "bg-[#F9FAFB] border-[#E5E7EB] opacity-40"
+                    : isActive
+                    ? "bg-[#163324] border-[#163324] text-white shadow-sm"
+                    : "bg-[#F9FAFB] border-[#E5E7EB] text-[#122E22]"
                 )}
               >
-                <span className={cn(
-                  "text-[11px] font-headlines transition-colors",
-                  isDisabled ? "text-stone-600" : health.up ? "text-stone-300" : "text-red-500 animate-pulse"
-                )}>
+                <span
+                  className={cn(
+                    "text-[11px] font-bold",
+                    isDisabled
+                      ? "text-[#9CA3AF]"
+                      : !health.up
+                      ? "text-red-500 animate-pulse"
+                      : isActive
+                      ? "text-white"
+                      : "text-[#122E22]"
+                  )}
+                >
                   {shortCode}
                 </span>
-                
-                {/* Status LED */}
-                <div className={cn(
-                  "absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full border border-black",
-                  isDisabled 
-                    ? "bg-stone-700"
-                    : health.up ? "bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.4)]" : "bg-red-500 animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.4)]"
-                )} />
 
-                {/* Hover Tooltip - Name */}
-                <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 px-2 py-1 bg-black/90 border border-white/10 rounded text-[9px] font-bold text-white uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">
-                  {isDisabled ? `${env.name} (off)` : env.name}
-                </div>
+                <div
+                  className={cn(
+                    "absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white",
+                    isDisabled
+                      ? "bg-[#D1D5DB]"
+                      : health.up
+                      ? "bg-[#16A34A]"
+                      : "bg-[#DC2626]"
+                  )}
+                />
               </div>
             );
           })}
-
-          <div className="h-6 w-px bg-white/10 mx-1" />
-          
-          <div className={cn(
-            "p-2 rounded-xl transition-all",
-            allUp ? "text-green-400" : "text-red-400 drop-shadow-[0_0_8px_rgba(239,68,68,0.3)]"
-          )}>
-            {allUp ? <ShieldCheck className="w-5 h-5" /> : <ShieldAlert className="w-5 h-5 animate-pulse" />}
-          </div>
         </div>
       </div>
 
-      <main className={cn(
-        "flex-1 p-10 overflow-y-auto min-h-screen transition-all duration-300 scrollbar-hide",
-        isCollapsed ? "ml-20" : "ml-64"
-      )}>
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={user.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
-          >
-            {children}
-          </motion.div>
-        </AnimatePresence>
+      <main
+        className={cn(
+          "flex-1 transition-all duration-250 min-h-screen overflow-y-auto",
+          isCollapsed ? "pl-20" : "pl-64"
+        )}
+      >
+        <div className="max-w-7xl mx-auto p-8 lg:p-10">{children}</div>
       </main>
     </div>
   );
 }
-

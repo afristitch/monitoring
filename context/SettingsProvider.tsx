@@ -14,7 +14,7 @@ const MONITORED_ENVIRONMENTS = MONITOR_LOCAL
   : DEFAULT_ENVIRONMENTS.filter(e => e.id !== "local");
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
-  const [activeEnvId, setActiveEnvId] = useState<string>("local");
+  const [activeEnvId, setActiveEnvId] = useState<string>("staging");
   const [monitoringEnabled, _setMonitoringEnabled] = useState<boolean>(true);
   const [checkInterval, setCheckIntervalState] = useState<number>(60);
   const [healthStatus, setHealthStatus] = useState<ServiceHealth[]>([

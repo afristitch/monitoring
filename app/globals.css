@@ -1,20 +1,24 @@
 @import "tailwindcss";
 
 @theme {
-  --color-accent: #FFFFFF;
-  --color-deep-black: #000000;
-  --color-surface-gray: #0A0A0A;
-  --color-stone: #F2F0EB;
-  --color-stone-500: #78716C;
+  --color-accent: #C89D66;
+  --color-bottle-dark: #0E2419;
+  --color-bottle: #163324;
+  --color-bottle-soft: #EBF3EE;
+  --color-camel: #C89D66;
+  --color-camel-soft: #FAF4ED;
+  --color-canvas: #F9FAFB;
+  --color-ink: #122E22;
+  --color-muted: #6B7280;
 
-  --font-headlines: var(--font-varela-round), system-ui, sans-serif;
-  --font-subtitles: var(--font-plus-jakarta-sans), system-ui, sans-serif;
-  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-headlines: "Urbanist", system-ui, sans-serif;
+  --font-subtitles: "Urbanist", system-ui, sans-serif;
+  --font-body: "Urbanist", system-ui, sans-serif;
 }
 
 :root {
-  --background: #000000;
-  --foreground: #ffffff;
+  --background: #F9FAFB;
+  --foreground: #122E22;
 }
 
 @theme inline {
@@ -31,68 +35,31 @@ html {
 
 body {
   overflow-x: hidden;
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: "Urbanist", system-ui, sans-serif;
   min-height: 100vh;
 }
 
 .font-headlines {
-  font-family: var(--font-varela-round), system-ui, sans-serif;
+  font-family: "Urbanist", system-ui, sans-serif;
 }
 
 .font-subtitles {
-  font-family: var(--font-plus-jakarta-sans), system-ui, sans-serif;
+  font-family: "Urbanist", system-ui, sans-serif;
 }
 
-/* Cinematic Grain Overlay */
-.grain-overlay {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  background-image: url("https://grainy-gradients.vercel.app/noise.svg");
-  opacity: 0.03;
-  pointer-events: none;
-  z-index: 50;
-}
-
-/* Custom Utilities */
-.text-balance {
-  text-wrap: balance;
-}
-
-.tracking-cinematic {
-  letter-spacing: 0.2em;
-}
-
-@keyframes slow-zoom {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(1.1);
-  }
-}
-
-.animate-slow-zoom {
-  animation: slow-zoom 20s ease-in-out infinite alternate;
-}
-
-/* Premium Card Style */
 .premium-card {
-  background-color: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background-color: #FFFFFF;
+  border: 1px solid #E5E7EB;
   border-radius: 1rem;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 2px rgba(14, 36, 25, 0.04);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .premium-card:hover {
-  border-color: rgba(255, 255, 255, 0.25);
-  transform: translateY(-4px);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  border-color: #C89D66;
+  box-shadow: 0 8px 24px -10px rgba(14, 36, 25, 0.14);
 }
 
-
-/* Scrollbar Style */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -102,10 +69,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #333;
+  background: #D1D5DB;
   border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #444;
+  background: #9CA3AF;
 }

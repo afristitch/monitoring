@@ -3,11 +3,11 @@ import { getEnvironmentById } from "./environments";
 // API client for SewDigital SuperAdmin backend
 const getBaseUrl = () => {
     if (typeof window !== "undefined") {
-        const activeEnvId = localStorage.getItem("sd_active_env") || "local";
+        const activeEnvId = localStorage.getItem("sd_active_env") || "staging";
         const env = getEnvironmentById(activeEnvId);
         return env.baseUrl;
     }
-    return process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:5000/api/v1";
+    return process.env.NEXT_PUBLIC_BASE_URL || "https://api-dev.sewdigital.app/api/v1";
 };
 
 
@@ -23,7 +23,7 @@ export const api = {
 };
 
 async function fetcher(endpoint: string, options: RequestInit = {}, asText = false, isFormData = false) {
-    const activeEnvId = typeof window !== "undefined" ? (localStorage.getItem("sd_active_env") || "local") : "local";
+    const activeEnvId = typeof window !== "undefined" ? (localStorage.getItem("sd_active_env") || "staging") : "staging";
     const tokenKey = `sd_${activeEnvId}_accessToken`;
     const token = typeof window !== "undefined" ? localStorage.getItem(tokenKey) : null;
     const orgStr = typeof window !== "undefined" ? localStorage.getItem(`sd_${activeEnvId}_organization`) : null;
